@@ -1,0 +1,78 @@
+.aiquota-heading {
+  spacing: 8px;
+  font-weight: bold;
+}
+
+.aiquota-provider-title {
+  padding-top: 8px;
+  font-weight: bold;
+}
+
+.aiquota-status {
+  padding-left: 12px;
+  font-size: 0.9em;
+}
+
+.aiquota-status.ok {
+  color: #2e8b57;
+}
+
+.aiquota-status.warning {
+  color: #c58b18;
+}
+
+.aiquota-status.critical,
+.aiquota-status.error {
+  color: #d94a4a;
+}
+
+.aiquota-status.stale,
+.aiquota-status.unknown {
+  color: #8a8a8a;
+}
+
+.aiquota-fill.ok {
+  background-color: #2e8b57;
+}
+
+.aiquota-status.warning {
+  color: #c58b18;
+}
+
+.aiquota-fill.warning {
+  background-color: #c58b18;
+}
+
+.aiquota-fill.critical,
+.aiquota-fill.error {
+  background-color: #d94a4a;
+}
+
+.aiquota-metric {
+  padding-top: 3px;
+  padding-bottom: 5px;
+}
+
+.aiquota-metric-line {
+  spacing: 16px;
+}
+
+.aiquota-track {
+  width: 260px;
+  height: 6px;
+  margin-top: 4px;
+  margin-bottom: 3px;
+  border-radius: 3px;
+  background-color: rgba(128, 128, 128, 0.28);
+}
+
+.aiquota-fill {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.aiquota-reset,
+.aiquota-notice {
+  color: #8a8a8a;
+  font-size: 0.85em;
+}

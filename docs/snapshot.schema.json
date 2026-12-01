@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aiquota.github.io/schema/snapshot-v1.json",
+  "title": "AIQuota provider snapshot",
+  "description": "One provider's usage snapshot. A GetSnapshot response is an array of these objects; providers are never combined.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "provider_id",
+    "provider_name",
+    "status",
+    "fetched_at",
+    "metrics",
+    "source",
+    "stale"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "provider_id": { "type": "string", "minLength": 1 },
+    "provider_name": { "type": "string", "minLength": 1 },
+    "account_label": { "type": ["string", "null"] },
+    "status": { "enum": ["ok", "warning", "critical", "unknown", "error"] },
+    "fetched_at": { "type": "string", "format": "date-time" },
+    "metrics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/metric" }
+    },
+    "source": { "type": "string" },
+    "stale": { "type": "boolean" },
+    "error": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "required": ["id", "label", "unit"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "used": { "type": ["number", "null"] },
+        "limit": { "type": ["number", "null"] },
+        "remaining": { "type": ["number", "null"] },
+        "unit": { "type": "string", "minLength": 1 },
+        "used_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "resets_at": { "type": ["string", "null"], "format": "date-time" },
+        "period": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

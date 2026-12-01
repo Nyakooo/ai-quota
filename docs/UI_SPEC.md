@@ -22,7 +22,7 @@ This is a visual and interaction reference only. AIQuota must implement its own 
 
 ### What AIQuota changes
 
-- The top bar shows **one AI icon plus one overall status**, not a separate label for every provider.
+- The top bar shows **one AI icon**, not a separate label for every provider.
 - The popup opens directly when the top-bar item is clicked.
 - The popup shows all enabled providers together by default.
 - AIQuota uses the Go Core + GJS architecture; the UI is not a port of the reference implementation.
@@ -32,21 +32,21 @@ This is a visual and interaction reference only. AIQuota must implement its own 
 ### Default appearance
 
 - One compact AI-themed icon.
-- One small overall status marker or restrained status text.
+- No cross-provider total or aggregate quota status.
 - No provider name list in the panel.
 - No large percentage or multi-line label.
 - Must not make the GNOME panel crowded.
 
-### Overall status
+### Provider status
 
 | State | Meaning | Visual treatment |
 | --- | --- | --- |
-| Normal | All available tracked quotas are below the warning threshold | Neutral/green status |
-| Warning | At least one tracked quota is approaching its limit | Amber status |
-| Critical | At least one tracked quota is at or above the critical threshold | Red status |
-| Unknown | No provider data is available yet | Muted/neutral status |
+| Normal | This provider's available tracked quotas are below the warning threshold | Neutral/green status |
+| Warning | This provider has a tracked quota approaching its limit | Amber status |
+| Critical | This provider has a tracked quota at or above the critical threshold | Red status |
+| Unknown | This provider has no usable data yet | Muted/neutral status |
 
-The overall status is derived from the most severe valid provider metric. Do not add together percentages from unrelated providers.
+Each provider's status is derived only from its own most severe valid metric. Do not calculate a combined status or total across providers.
 
 ### Interaction
 
@@ -65,25 +65,17 @@ The popup should feel like a focused status panel, not a mini dashboard.
 ┌──────────────────────────────────────────────┐
 │ AI Usage                              ↻  ⚙   │
 ├──────────────────────────────────────────────┤
-│ OPENAI / CODEX                               │
-│ Session             42% used                 │
-│ ████████████░░░░░░░░░░             Resets 2h │
-│ Weekly              68% used                 │
-│ ████████████████░░░░░░             Resets 3d │
+│ CHATGPT / CODEX                              │
+│ 5 hour              live usage               │
+│ Weekly              live usage               │
 ├──────────────────────────────────────────────┤
-│ ANTHROPIC / CLAUDE                           │
-│ Session             31% used                 │
-│ ████████░░░░░░░░░░░░░             Resets 1h  │
-│ Weekly              54% used                 │
-│ █████████████░░░░░░░░             Resets 4d  │
-├──────────────────────────────────────────────┤
-│ OPENROUTER                                   │
-│ Credits remaining                 $xx.xx     │
-│ Last updated 2 min ago                       │
+│ GOOGLE ANTIGRAVITY                           │
+│ Model quota group A       live usage         │
+│ Model quota group B       live usage         │
 └──────────────────────────────────────────────┘
 ```
 
-The illustration is structural, not a pixel-perfect mockup. Final spacing and typography should be tuned in the running GNOME Shell environment.
+The illustration is structural, not a pixel-perfect mockup. Metrics are rendered from live provider snapshots when available. Final spacing and typography should be tuned in the running GNOME Shell environment.
 
 ### Provider section
 
@@ -192,7 +184,7 @@ Do not add calendar, groups, team management, historical charts, or unrelated se
 
 ## 8. UI acceptance checklist
 
-- [ ] One AI icon and overall status are visible in the top bar.
+- [ ] One AI icon is visible in the top bar, without a cross-provider total or aggregate quota status.
 - [ ] A click opens the popup directly.
 - [ ] All enabled providers appear in one popup.
 - [ ] Provider sections are compact and consistently aligned.

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+if ! gnome-extensions info ai-quota@aiquota >/dev/null 2>&1; then
+    message='Log out and back in once so GNOME can discover the AIQuota extension.'
+    printf '%s\n' "$message" >&2
+    notify-send 'AIQuota' "$message"
+    exit 1
+fi
+
+systemctl --user start ai-quota.service
+gnome-extensions enable ai-quota@aiquota

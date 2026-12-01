@@ -4,11 +4,11 @@ A lightweight GNOME top-bar monitor for AI provider usage, quotas, credits, and 
 
 AIQuota targets Linux desktops using GNOME Shell. It combines a native GJS shell extension with a small Go background service.
 
-> **Project status:** Planning and architecture stage. Implementation has not started. Provider integrations and release artifacts described here are targets, not claims of currently working functionality.
+> **Project status:** Usable GNOME monitor for ChatGPT/Codex and Google Antigravity. Codex quota is read through its local app-server; Antigravity quota is supplied by the official CLI statusline JSON hook.
 
 ## Product goals
 
-- Show one AI icon and an overall usage status in the GNOME top bar.
+- Show one AI icon in the GNOME top bar.
 - Open a compact native popup directly when the top-bar item is clicked.
 - Display enabled AI providers, their available quota windows, remaining usage, and reset times.
 - Keep the interface compact, orderly, and consistent with GNOME light/dark themes.
@@ -38,16 +38,59 @@ No Electron, WebView, Node.js runtime, Flutter runtime, Docker, or separate web 
 
 - [Execution plan](docs/EXECUTION_PLAN.md) — architecture, provider strategy, data model, security, packaging, milestones, and acceptance criteria.
 - [UI specification](docs/UI_SPEC.md) — top-bar behavior, popup layout, visual rules, and interaction requirements.
+- [D-Bus contract](docs/DBUS.md) and [snapshot schema](docs/snapshot.schema.json) — the initial Core/UI boundary.
 
-## Planned release artifacts
+Each provider is reported independently. AIQuota does not calculate a combined usage total or status across providers.
 
-- `ai-quota_<version>_amd64.deb`
-- `ai-quota_<version>_arm64.deb`
-- `ai-quota-gnome-extension.zip` (standalone GNOME extension package)
-- `ai-quota-linux-amd64.tar.gz` (standalone Go service)
-- `SHA256SUMS`
+## Debian package
 
-The DEB is the primary distribution channel. It installs the Core, extension, and user-service unit. The extension is enabled in the user's GNOME session after installation.
+Build a package on an amd64 or arm64 Debian/Ubuntu system with Go and dpkg installed.
+
+```bash
+./scripts/build-deb.sh
+sudo apt install "./dist/ai-quota_0.1.1_$(dpkg --print-architecture).deb"
+```
+
+The package requires GNOME Shell 50. Search for **AIQuota** in the app launcher and open it to start the user service and enable the top-bar icon. If GNOME has not discovered the newly installed extension, log out and back in before opening AIQuota. The top-bar menu has **刷新** and **退出** buttons. Quit stops the user service and hides the icon. Open AIQuota again to resume monitoring.
+
+Codex/GPT uses the signed-in local Codex app-server. Antigravity uses the local CLI statusline cache. For a fresh setup, add the following entry to the Antigravity CLI settings file at `~/.gemini/antigravity-cli/settings.json` and restart the CLI. Merge it into the existing JSON and preserve any custom statusline you already use.
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "/usr/libexec/ai-quota/antigravity-statusline",
+    "enabled": true
+  }
+}
+```
+
+Use `/usage` in the Antigravity CLI to request fresh quota data from Google. The panel's refresh button re-reads the statusline cache and requests fresh Codex/GPT quota. After 10 minutes without a new Antigravity snapshot, the panel keeps the last cached values and marks them stale, including after a service restart.
+
+### Migrate from the old user installer
+
+The old installer placed a user unit, extension, and launcher in paths that take precedence over the Debian package. From your desktop session, stop and move them aside once. The old Antigravity statusline can continue writing the same cache until you switch its command to the package path above.
+
+```bash
+gnome-extensions disable ai-quota@aiquota
+systemctl --user disable --now ai-quota.service
+backup=$(mktemp -d "$HOME/ai-quota-legacy.XXXXXX")
+mv "$HOME/.local/bin/ai-quota" "$HOME/.config/systemd/user/ai-quota.service" \
+   "$HOME/.local/share/gnome-shell/extensions/ai-quota@aiquota" "$backup/"
+systemctl --user daemon-reload
+```
+
+After installing the package, log out and back in so GNOME loads the system copy, then open AIQuota from the app launcher.
+
+### Remove
+
+Click **退出** in AIQuota to stop the current desktop session's service. If the Antigravity CLI statusline points at the packaged helper, remove or replace that setting before uninstalling.
+
+```bash
+sudo apt remove ai-quota
+```
+
+You can also use `sudo dpkg -i ./path/to/ai-quota.deb` to install when dependencies are already present, and `sudo dpkg -r ai-quota` to uninstall.
 
 ## License
 

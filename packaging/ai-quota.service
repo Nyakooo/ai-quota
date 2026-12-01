@@ -1,0 +1,8 @@
+[Unit]
+Description=AIQuota provider usage monitor
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/libexec/ai-quota/ai-quota-core
+Restart=on-failure
+RestartSec=5

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AIQuota
+Comment=Show Codex/GPT and Antigravity quotas in the GNOME top bar
+Comment[zh_CN]=在 GNOME 顶栏查看 Codex/GPT 和 Antigravity 配额
+Exec=/usr/bin/ai-quota
+Icon=io.github.nyakooo.AIQuota
+Terminal=false
+Categories=System;Monitor;

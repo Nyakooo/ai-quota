@@ -1,0 +1,7 @@
+{
+  "uuid": "ai-quota@aiquota",
+  "name": "AIQuota",
+  "description": "A compact live usage monitor for ChatGPT/Codex and Google Antigravity.",
+  "version": 1,
+  "shell-version": ["50"]
+}

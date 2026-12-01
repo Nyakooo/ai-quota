@@ -1,7 +1,7 @@
 # AIQuota — Execution Plan
 
 > **Document status:** Initial implementation specification  
-> **Project status:** Planning / not yet implemented  
+> **Project status:** Live ChatGPT/Codex and Antigravity usage is available through the local Core and session D-Bus. Antigravity requires its supported CLI statusline hook to be active.
 > **Primary target:** Ubuntu with GNOME Shell  
 > **License target:** MIT
 
@@ -17,7 +17,7 @@ The user should be able to glance at the top bar, click the AI indicator, and im
 
 1. **Native first:** integrate with GNOME Shell instead of embedding a web page.
 2. **Fast and lightweight:** Go handles data work; GJS only handles GNOME UI and IPC.
-3. **One glance, one click:** top bar shows an AI icon plus overall status; clicking opens the popup directly.
+3. **One glance, one click:** top bar shows one AI icon; clicking opens the popup directly.
 4. **Provider-neutral:** normalize different provider quota formats without pretending unlike units are directly comparable.
 5. **Privacy by default:** credentials stay on the local machine and are sent only to the corresponding provider.
 6. **Honest data:** distinguish subscription quota, API billing balance, and API consumption. Never invent a percentage or reset time when a provider does not expose it.
@@ -95,7 +95,9 @@ ai-quota/
 ├── packaging/
 │   └── debian/
 ├── docs/
+│   ├── DBUS.md
 │   ├── EXECUTION_PLAN.md
+│   ├── snapshot.schema.json
 │   └── UI_SPEC.md
 ├── .github/
 │   └── workflows/
@@ -127,7 +129,7 @@ The Core must be a small, single-purpose process. Avoid unnecessary frameworks a
 The extension is responsible for:
 
 - Creating one GNOME top-bar indicator.
-- Showing a concise overall status beside/within the AI icon.
+- Showing the AIQuota icon without a cross-provider usage status.
 - Opening the native popup immediately on click.
 - Rendering provider rows and quota windows.
 - Showing loading, stale, unavailable, and error states.
@@ -138,7 +140,7 @@ Do not implement provider HTTP clients or provider-specific authentication in GJ
 
 ### 3.3 D-Bus contract
 
-Use the session bus, not the system bus. The interface should be versioned:
+Use the session bus, not the system bus. The interface should be versioned. Full signatures and payload rules are in [DBUS.md](DBUS.md):
 
 - Bus name: `io.github.nyakooo.AIQuota`
 - Object path: `/io/github/nyakooo/AIQuota`
@@ -148,7 +150,7 @@ Initial method contract:
 
 | Method / signal | Purpose |
 | --- | --- |
-| `GetSnapshot() -> s` | Return the current normalized snapshot as JSON |
+| `GetSnapshot() -> s` | Return all enabled providers' independent normalized snapshots as a JSON array |
 | `GetProviders() -> s` | Return provider metadata and enablement state as JSON |
 | `Refresh(provider_id: s) -> b` | Request a provider refresh; empty ID means refresh all enabled providers |
 | `SetProviderEnabled(provider_id: s, enabled: b) -> b` | Enable or disable a provider |
@@ -244,11 +246,9 @@ Rules:
 - Keep provider timestamps in UTC; format them in the user's local timezone in the UI.
 - Include `fetched_at`, `stale`, and error metadata so the UI can distinguish fresh data from cached data.
 
-### 4.5 Overall status
+### 4.5 Per-provider status
 
-Do not sum percentages across providers: their limits and units are not comparable.
-
-The top-bar overall status is derived from the most severe valid metric among enabled providers:
+For each provider, derive status from the most severe valid metric returned by that provider:
 
 1. Critical — any tracked quota is at or above the critical threshold.
 2. Warning — no critical metric exists, but at least one metric is in warning range.
@@ -261,7 +261,7 @@ Initial default thresholds:
 - Warning: 70% to below 90% used.
 - Critical: 90% used or more.
 
-Thresholds should be configurable later. Balance-only providers without a known limit must not be assigned a made-up percentage; show the balance in the popup and exclude it from percentage-based overall status.
+Thresholds should be configurable later. Balance-only providers without a known limit must not be assigned a made-up percentage; show the balance in that provider's section and exclude it from percentage-based status. Do not calculate a combined usage total or status across providers.
 
 ## 5. Refresh, cache, and failure handling
 
@@ -294,7 +294,7 @@ The authoritative visual and interaction requirements are in [UI_SPEC.md](UI_SPE
 
 Summary:
 
-- One AI icon plus an overall status in the GNOME top bar.
+- One AI icon in the GNOME top bar, without a cross-provider total or aggregate status.
 - Clicking the indicator opens the quota popup directly.
 - The popup lists all enabled providers by default.
 - Provider sections show quota bars, remaining usage, and reset times where available.
@@ -435,7 +435,7 @@ Do not publish duplicate or redundant build artifacts. Release assets should be 
 
 ## 11. Definition of done for v1
 
-- [ ] One AI icon and aggregate status appear in the GNOME top bar.
+- [ ] One AI icon appears in the GNOME top bar without a cross-provider total or aggregate status.
 - [ ] Clicking the indicator opens the popup directly.
 - [ ] All enabled providers are visible in one compact popup.
 - [ ] Multiple quota windows per provider are supported.
