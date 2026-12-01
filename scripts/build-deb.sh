@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-version=${1:-0.1.1}
+version=${1:-0.1.2}
 output_dir=${2:-"$repo_dir/dist"}
 dpkg --validate-version "$version"
 mkdir -p "$output_dir"

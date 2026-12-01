@@ -48,24 +48,14 @@ Build a package on an amd64 or arm64 Debian/Ubuntu system with Go and dpkg insta
 
 ```bash
 ./scripts/build-deb.sh
-sudo apt install "./dist/ai-quota_0.1.1_$(dpkg --print-architecture).deb"
+sudo apt install "./dist/ai-quota_0.1.2_$(dpkg --print-architecture).deb"
 ```
 
 The package requires GNOME Shell 50. Search for **AIQuota** in the app launcher and open it to start the user service and enable the top-bar icon. If GNOME has not discovered the newly installed extension, log out and back in before opening AIQuota. The top-bar menu has **刷新** and **退出** buttons. Quit stops the user service and hides the icon. Open AIQuota again to resume monitoring.
 
-Codex/GPT uses the signed-in local Codex app-server. Antigravity uses the local CLI statusline cache. For a fresh setup, add the following entry to the Antigravity CLI settings file at `~/.gemini/antigravity-cli/settings.json` and restart the CLI. Merge it into the existing JSON and preserve any custom statusline you already use.
+Codex/GPT uses the signed-in local Codex app-server. AIQuota queries Antigravity quota using the signed-in `agy` CLI in the background about every five minutes. It looks for `agy` on the service PATH and in `~/.local/bin`. If a query fails, AIQuota retries on the next service refresh and keeps the most recent available values. Values over 10 minutes old are marked stale.
 
-```json
-{
-  "statusLine": {
-    "type": "command",
-    "command": "/usr/libexec/ai-quota/antigravity-statusline",
-    "enabled": true
-  }
-}
-```
-
-Use `/usage` in the Antigravity CLI to request fresh quota data from Google. The panel's refresh button re-reads the statusline cache and requests fresh Codex/GPT quota. After 10 minutes without a new Antigravity snapshot, the panel keeps the last cached values and marks them stale, including after a service restart.
+Existing Antigravity statusline hooks can still supply data through the local cache.
 
 ### Migrate from the old user installer
 
