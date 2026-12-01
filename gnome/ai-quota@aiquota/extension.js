@@ -14,6 +14,7 @@ const REFRESH_SECONDS = 30;
 export default class AIQuotaExtension extends Extension {
     enable() {
         this._indicator = new PanelMenu.Button(0.0, 'AIQuota');
+        this._indicator.menu.box.add_style_class_name('aiquota-popup');
         this._indicator.add_child(new St.Icon({
             icon_name: 'utilities-system-monitor-symbolic',
             style_class: 'system-status-icon',
