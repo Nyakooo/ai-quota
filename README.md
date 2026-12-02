@@ -1,4 +1,4 @@
-# AIQuota
+# <img src="gnome/ai-quota@aiquota/ai-quota-symbolic.svg" alt="" width="32" height="32"> AIQuota
 
 A lightweight GNOME top-bar monitor for AI provider usage, quotas, credits, and reset times.
 

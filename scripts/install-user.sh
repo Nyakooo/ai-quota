@@ -56,7 +56,8 @@ chmod 644 "$unit_dir/ai-quota.service"
 systemctl --user daemon-reload
 systemctl --user enable --now ai-quota.service
 
-gnome-extensions pack --force --out-dir /tmp "$repo_dir/gnome/ai-quota@aiquota"
+gnome-extensions pack --force --extra-source=ai-quota-symbolic.svg \
+    --out-dir /tmp "$repo_dir/gnome/ai-quota@aiquota"
 gnome-extensions install --force /tmp/ai-quota@aiquota.shell-extension.zip
 if ! gnome-extensions enable ai-quota@aiquota; then
   echo "GNOME will discover the extension after you log out and back in; then run:" >&2

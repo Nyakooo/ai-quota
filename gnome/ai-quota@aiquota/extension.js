@@ -14,9 +14,10 @@ const REFRESH_SECONDS = 30;
 export default class AIQuotaExtension extends Extension {
     enable() {
         this._indicator = new PanelMenu.Button(0.0, 'AIQuota');
+        this._indicator.add_style_class_name('aiquota-panel-button');
         this._indicator.menu.box.add_style_class_name('aiquota-popup');
         this._indicator.add_child(new St.Icon({
-            icon_name: 'utilities-system-monitor-symbolic',
+            gicon: new Gio.FileIcon({file: this.dir.get_child('ai-quota-symbolic.svg')}),
             style_class: 'system-status-icon',
         }));
         Main.panel.addToStatusArea(this.uuid, this._indicator);
@@ -264,7 +265,9 @@ export default class AIQuotaExtension extends Extension {
         });
         const content = new St.BoxLayout({vertical: true, x_expand: true});
         const line = new St.BoxLayout({x_expand: true, style_class: 'aiquota-metric-line'});
-        line.add_child(new St.Label({text: metric.label, x_expand: true}));
+        const label = new St.Label({text: metric.label, x_expand: true});
+        label.clutter_text.line_wrap = true;
+        line.add_child(label);
 
         if (metric.used_percent !== null && metric.used_percent !== undefined) {
             const used = Math.max(0, Math.min(100, metric.used_percent));
@@ -276,7 +279,9 @@ export default class AIQuotaExtension extends Extension {
             }));
             const track = new St.Widget({style_class: 'aiquota-track'});
             const fill = new St.Widget({style_class: `aiquota-fill ${providerStatus}`});
-            fill.set_style(`width: ${Math.round(2.6 * used)}px;`);
+            track.connect('notify::width', () => {
+                fill.set_width(Math.round(track.width * used / 100));
+            });
             track.add_child(fill);
             content.add_child(line);
             content.add_child(track);
@@ -303,6 +308,7 @@ export default class AIQuotaExtension extends Extension {
             can_focus: false,
             style_class: styleClass,
         });
+        item.label.clutter_text.line_wrap = true;
         this._indicator.menu.addMenuItem(item);
     }
 }

@@ -1,5 +1,15 @@
+#panel .panel-button.aiquota-panel-button {
+  -natural-hpadding: 4px;
+  -minimum-hpadding: 2px;
+}
+
+#panel .panel-button.aiquota-panel-button .system-status-icon {
+  padding: 0;
+  margin: 0;
+}
+
 .aiquota-popup {
-  width: 360px;
+  width: 300px;
 }
 
 .aiquota-heading {
@@ -58,11 +68,10 @@
 }
 
 .aiquota-metric-line {
-  spacing: 16px;
+  spacing: 8px;
 }
 
 .aiquota-track {
-  width: 260px;
   height: 6px;
   margin-top: 4px;
   margin-bottom: 3px;
