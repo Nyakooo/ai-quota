@@ -1,4 +1,7 @@
-# <img src="docs/ai-quota-logo.svg" alt="" width="32" height="32"> AIQuota
+<h1 align="center">
+  <img src="docs/ai-quota-logo.svg" alt="" width="40" height="40" align="middle">
+  AIQuota
+</h1>
 
 AIQuota 是一款轻量的 GNOME 顶栏监控工具，用于查看 AI 服务的用量、额度、点数和重置时间。
 
