@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/ai-quota-logo.svg" alt="" width="32" height="32">
+  <sub><img src="docs/ai-quota-logo.svg" alt="" width="32" height="32"></sub>
   AIQuota
 </h1>
 
@@ -54,21 +54,6 @@ sudo apt install "./dist/ai-quota_0.1.2_$(dpkg --print-architecture).deb"
 Codex/GPT 使用已登录的本地 Codex app-server。AIQuota 大约每五分钟在后台通过已登录的 `agy` CLI 查询 Antigravity 额度，并从服务的 `PATH` 和 `~/.local/bin` 中查找 `agy`。查询失败时会保留最近一次可用的数据，并在下次服务刷新时重试。超过 10 分钟的数据会标记为已过期。
 
 已有的 Antigravity 状态栏钩子仍可通过本地缓存提供数据。
-
-### 从旧版用户级安装迁移
-
-旧版安装脚本将用户服务单元、扩展和启动命令放在优先于 Debian 软件包的路径中。请在桌面会话中停用这些组件并将文件移至备份目录。旧版 Antigravity 状态栏钩子可以继续写入同一缓存，也可以将命令切换为软件包提供的 `/usr/libexec/ai-quota/antigravity-statusline`。
-
-```bash
-gnome-extensions disable ai-quota@aiquota
-systemctl --user disable --now ai-quota.service
-backup=$(mktemp -d "$HOME/ai-quota-legacy.XXXXXX")
-mv "$HOME/.local/bin/ai-quota" "$HOME/.config/systemd/user/ai-quota.service" \
-   "$HOME/.local/share/gnome-shell/extensions/ai-quota@aiquota" "$backup/"
-systemctl --user daemon-reload
-```
-
-安装软件包后，注销并重新登录，让 GNOME 加载系统安装的扩展，然后从应用启动器打开 AIQuota。
 
 ### 卸载
 
