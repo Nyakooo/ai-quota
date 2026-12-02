@@ -1,65 +1,60 @@
-# <img src="gnome/ai-quota@aiquota/ai-quota-symbolic.svg" alt="" width="32" height="32"> AIQuota
+# <img src="docs/ai-quota-logo.svg" alt="" width="32" height="32"> AIQuota
 
-A lightweight GNOME top-bar monitor for AI provider usage, quotas, credits, and reset times.
+AIQuota 是一款轻量的 GNOME 顶栏监控工具，用于查看 AI 服务的用量、额度、点数和重置时间。
 
-AIQuota targets Linux desktops using GNOME Shell. It combines a native GJS shell extension with a small Go background service.
+AIQuota 面向使用 GNOME Shell 的 Linux 桌面，由原生 GJS 扩展和一个轻量的 Go 后台服务组成。
 
-> **Project status:** Usable GNOME monitor for ChatGPT/Codex and Google Antigravity. Codex quota is read through its local app-server; Antigravity quota is supplied by the official CLI statusline JSON hook.
+> **项目状态**　目前支持监控 ChatGPT/Codex 和 Google Antigravity。Codex 额度来自本地 app-server，Antigravity 额度可通过官方 CLI 的状态栏 JSON 钩子获取。
 
-## Product goals
+## 产品目标
 
-- Show one AI icon in the GNOME top bar.
-- Open a compact native popup directly when the top-bar item is clicked.
-- Display enabled AI providers, their available quota windows, remaining usage, and reset times.
-- Keep the interface compact, orderly, and consistent with GNOME light/dark themes.
-- Implement provider adapters, polling, and usage normalization in Go; implement GNOME Shell UI in GJS.
-- Ship Ubuntu/Debian packages as the primary installation format.
+- 在 GNOME 顶栏显示 AIQuota 图标，点击即可打开紧凑的原生菜单。
+- 展示已启用的 AI 服务、各额度周期、剩余额度和重置时间。
+- 保持界面紧凑清晰，适配 GNOME 浅色和深色主题。
+- 用 Go 实现服务适配、轮询和用量数据标准化，用 GJS 实现 GNOME Shell 界面。
+- 以 Ubuntu 和 Debian 软件包作为主要安装方式。
 
-## Design reference
+## 设计参考
 
-The popup's visual direction is inspired by [AI Usage Bar](https://github.com/wilfison/ai-usagebar): compact provider sections, clear horizontal usage bars, restrained status colors, and visible reset information.
+弹出菜单的视觉设计参考了 [AI Usage Bar](https://github.com/wilfison/ai-usagebar)，包括紧凑的服务分区、清晰的横向进度条、克制的状态色和醒目的重置时间。AIQuota 的界面和代码独立实现。
 
-AIQuota will implement its own UI and code. The reference is for visual direction only; no source code, assets, or branding are copied.
+## 技术架构
 
-## Technology
-
-| Layer | Technology | Responsibility |
+| 层级 | 技术 | 职责 |
 | --- | --- | --- |
-| GNOME integration | GJS | Top-bar indicator, popup, preferences, GNOME notifications |
-| Usage service | Go | Provider adapters, authentication integration, polling, normalization, cache |
-| Local IPC | D-Bus session bus | Communication between GJS and Go |
-| User service | systemd --user | Run the Go service in the logged-in user session |
-| Credentials | Secret Service / GNOME Keyring | Store user-supplied API credentials |
-| Packaging | Debian package | Install the Go service, GNOME extension, and user-service unit |
+| GNOME 集成 | GJS | 顶栏图标、弹出菜单、首选项和 GNOME 通知 |
+| 用量服务 | Go | 服务适配、认证集成、轮询、数据标准化和缓存 |
+| 本地进程间通信 | D-Bus 会话总线 | 在 GJS 扩展和 Go 服务之间传递数据 |
+| 用户服务 | systemd --user | 在已登录的用户会话中运行 Go 服务 |
+| 凭据管理 | Secret Service / GNOME Keyring | 存储用户提供的 API 凭据 |
+| 打包 | Debian 软件包 | 安装 Go 服务、GNOME 扩展和用户服务单元 |
 
-No Electron, WebView, Node.js runtime, Flutter runtime, Docker, or separate web dashboard is planned.
+各服务的用量和状态独立显示。
 
-## Documentation
+## 项目文档
 
-- [Execution plan](docs/EXECUTION_PLAN.md) — architecture, provider strategy, data model, security, packaging, milestones, and acceptance criteria.
-- [UI specification](docs/UI_SPEC.md) — top-bar behavior, popup layout, visual rules, and interaction requirements.
-- [D-Bus contract](docs/DBUS.md) and [snapshot schema](docs/snapshot.schema.json) — the initial Core/UI boundary.
+- [实施计划](docs/EXECUTION_PLAN.md)涵盖架构、服务接入策略、数据模型、安全、打包、里程碑和验收标准。
+- [界面规范](docs/UI_SPEC.md)说明顶栏行为、弹出菜单布局、视觉规则和交互要求。
+- [D-Bus 接口](docs/DBUS.md)和[快照结构](docs/snapshot.schema.json)定义后台服务与界面之间的数据接口。
 
-Each provider is reported independently. AIQuota does not calculate a combined usage total or status across providers.
+## Debian 软件包
 
-## Debian package
-
-Build a package on an amd64 or arm64 Debian/Ubuntu system with Go and dpkg installed.
+在已安装 Go 和 dpkg 的 amd64 或 arm64 Debian/Ubuntu 系统上构建并安装。
 
 ```bash
 ./scripts/build-deb.sh
 sudo apt install "./dist/ai-quota_0.1.2_$(dpkg --print-architecture).deb"
 ```
 
-The package requires GNOME Shell 50. Search for **AIQuota** in the app launcher and open it to start the user service and enable the top-bar icon. If GNOME has not discovered the newly installed extension, log out and back in before opening AIQuota. The top-bar menu has **刷新** and **退出** buttons. Quit stops the user service and hides the icon. Open AIQuota again to resume monitoring.
+软件包需要 GNOME Shell 50。安装后，在应用启动器中搜索并打开 **AIQuota**，即可启动后台服务并启用顶栏图标。如果 GNOME 尚未识别新安装的扩展，请注销并重新登录后再打开 AIQuota。顶栏菜单提供 **刷新** 和 **退出** 两个按钮。点击 **退出** 会停止后台服务并隐藏图标。再次打开 AIQuota 即可恢复监控。
 
-Codex/GPT uses the signed-in local Codex app-server. AIQuota queries Antigravity quota using the signed-in `agy` CLI in the background about every five minutes. It looks for `agy` on the service PATH and in `~/.local/bin`. If a query fails, AIQuota retries on the next service refresh and keeps the most recent available values. Values over 10 minutes old are marked stale.
+Codex/GPT 使用已登录的本地 Codex app-server。AIQuota 大约每五分钟在后台通过已登录的 `agy` CLI 查询 Antigravity 额度，并从服务的 `PATH` 和 `~/.local/bin` 中查找 `agy`。查询失败时会保留最近一次可用的数据，并在下次服务刷新时重试。超过 10 分钟的数据会标记为已过期。
 
-Existing Antigravity statusline hooks can still supply data through the local cache.
+已有的 Antigravity 状态栏钩子仍可通过本地缓存提供数据。
 
-### Migrate from the old user installer
+### 从旧版用户级安装迁移
 
-The old installer placed a user unit, extension, and launcher in paths that take precedence over the Debian package. From your desktop session, stop and move them aside once. The old Antigravity statusline can continue writing the same cache until you switch its command to the package path above.
+旧版安装脚本将用户服务单元、扩展和启动命令放在优先于 Debian 软件包的路径中。请在桌面会话中停用这些组件并将文件移至备份目录。旧版 Antigravity 状态栏钩子可以继续写入同一缓存，也可以将命令切换为软件包提供的 `/usr/libexec/ai-quota/antigravity-statusline`。
 
 ```bash
 gnome-extensions disable ai-quota@aiquota
@@ -70,18 +65,18 @@ mv "$HOME/.local/bin/ai-quota" "$HOME/.config/systemd/user/ai-quota.service" \
 systemctl --user daemon-reload
 ```
 
-After installing the package, log out and back in so GNOME loads the system copy, then open AIQuota from the app launcher.
+安装软件包后，注销并重新登录，让 GNOME 加载系统安装的扩展，然后从应用启动器打开 AIQuota。
 
-### Remove
+### 卸载
 
-Click **退出** in AIQuota to stop the current desktop session's service. If the Antigravity CLI statusline points at the packaged helper, remove or replace that setting before uninstalling.
+在 AIQuota 中点击 **退出**，停止当前桌面会话的服务。如果 Antigravity CLI 的状态栏命令指向软件包提供的脚本，请先移除或替换该设置。
 
 ```bash
 sudo apt remove ai-quota
 ```
 
-You can also use `sudo dpkg -i ./path/to/ai-quota.deb` to install when dependencies are already present, and `sudo dpkg -r ai-quota` to uninstall.
+依赖已安装时，也可以用 `sudo dpkg -i ./path/to/ai-quota.deb` 安装，用 `sudo dpkg -r ai-quota` 卸载。
 
-## License
+## 许可证
 
-MIT. Provider names and trademarks belong to their respective owners. AIQuota is an independent project and is not affiliated with the listed AI providers.
+本项目采用 MIT 许可证。各服务的名称和商标归其各自所有者所有。AIQuota 是独立项目，与上述 AI 服务提供商无隶属关系。
