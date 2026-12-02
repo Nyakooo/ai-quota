@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/ai-quota-logo.svg" alt="" width="40" height="40" align="middle">
+  <img src="docs/ai-quota-logo.svg" alt="" width="32" height="32">
   AIQuota
 </h1>
 
