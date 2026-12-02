@@ -4,7 +4,8 @@
 }
 
 #panel .panel-button.aiquota-panel-button .system-status-icon {
-  padding: 0;
+  icon-size: 16px;
+  padding: 0 5px;
   margin: 0;
 }
 
