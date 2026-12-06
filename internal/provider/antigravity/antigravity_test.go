@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -76,5 +77,42 @@ printf '%s\n' '{"status":"SUCCESS","response":"Gemini Models\tFive Hour Limit Re
 	snapshot, err = p.Fetch(context.Background(), now.Add(11*time.Minute))
 	if err != nil || !snapshot.Stale || !snapshot.FetchedAt.Equal(now) {
 		t.Fatalf("expected last CLI quota marked stale after failure, got %+v, %v", snapshot, err)
+	}
+}
+
+func TestFetchSkipsQuotaWhenSignedOutAndRecoversAfterLogin(t *testing.T) {
+	dir := t.TempDir()
+	binary := filepath.Join(dir, "agy")
+	script := `#!/bin/sh
+if [ "$1" = usage ]; then
+  if [ ! -f "$TEST_AGY_LOGIN" ]; then echo 'Error: Please sign in to view account usage.' >&2; exit 1; fi
+  exit 0
+fi
+printf 'quota\n' >> "$TEST_AGY_CALLS"
+printf '%s\n' '{"status":"SUCCESS","response":"Gemini Models\tFive Hour Limit Remaining\t83%\t2026-12-01T10:04:39Z\n"}'
+`
+	if err := os.WriteFile(binary, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	login, calls := filepath.Join(dir, "login"), filepath.Join(dir, "calls")
+	t.Setenv("TEST_AGY_LOGIN", login)
+	t.Setenv("TEST_AGY_CALLS", calls)
+	p := &Provider{path: filepath.Join(dir, "cache"), binary: binary}
+	now := time.Date(2026, 12, 1, 5, 0, 0, 0, time.UTC)
+	for i := 0; i < 2; i++ {
+		_, err := p.Fetch(context.Background(), now.Add(time.Duration(i)*time.Minute))
+		if err == nil || !strings.Contains(err.Error(), "登录") {
+			t.Fatalf("expected login message, got %v", err)
+		}
+	}
+	if _, err := os.Stat(calls); !os.IsNotExist(err) {
+		t.Fatalf("quota command ran while signed out: %v", err)
+	}
+	if err := os.WriteFile(login, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	snapshot, err := p.Fetch(context.Background(), now.Add(2*time.Minute))
+	if err != nil || len(snapshot.Metrics) != 1 {
+		t.Fatalf("expected quota after login, got %+v, %v", snapshot, err)
 	}
 }

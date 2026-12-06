@@ -21,6 +21,8 @@ const (
 	refreshInterval = 5 * time.Minute
 )
 
+var errNotLoggedIn = errors.New("请先登录 Antigravity 账号，登录后才能获取配额")
+
 type Provider struct {
 	path    string
 	binary  string
@@ -57,11 +59,18 @@ func (Provider) Name() string { return "Antigravity" }
 func (p *Provider) Fetch(ctx context.Context, fetchedAt time.Time) (usage.Snapshot, error) {
 	var cliErr error
 	if p.binary != "" && fetchedAt.Sub(p.lastCLI.FetchedAt) >= refreshInterval {
-		snapshot, err := p.fetchCLI(ctx, fetchedAt)
-		if err == nil {
-			p.lastCLI = snapshot
-		} else {
+		if err := p.checkLogin(ctx); err != nil {
+			if errors.Is(err, errNotLoggedIn) {
+				return usage.Snapshot{}, err
+			}
 			cliErr = err
+		} else {
+			snapshot, err := p.fetchCLI(ctx, fetchedAt)
+			if err == nil {
+				p.lastCLI = snapshot
+			} else {
+				cliErr = err
+			}
 		}
 	}
 
@@ -84,6 +93,21 @@ func (p *Provider) Fetch(ctx context.Context, fetchedAt time.Time) (usage.Snapsh
 		snapshot.Error = &message
 	}
 	return snapshot, nil
+}
+
+func (p Provider) checkLogin(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, p.binary, "usage", "--json")
+	cmd.Dir = "/"
+	output, err := cmd.CombinedOutput()
+	if err == nil {
+		return nil
+	}
+	if strings.Contains(strings.ToLower(string(output)), "please sign in") {
+		return errNotLoggedIn
+	}
+	return fmt.Errorf("检查 Antigravity 登录状态失败: %w", err)
 }
 
 func (p Provider) fetchCLI(ctx context.Context, fetchedAt time.Time) (usage.Snapshot, error) {

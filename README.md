@@ -51,7 +51,7 @@ sudo apt install "./dist/ai-quota_0.1.2_$(dpkg --print-architecture).deb"
 
 软件包需要 GNOME Shell 50。安装后，在应用启动器中搜索并打开 **AIQuota**，即可启动后台服务并启用顶栏图标。如果 GNOME 尚未识别新安装的扩展，请注销并重新登录后再打开 AIQuota。顶栏菜单提供 **刷新** 和 **退出** 两个按钮。点击 **退出** 会停止后台服务并隐藏图标。再次打开 AIQuota 即可恢复监控。
 
-Codex/GPT 使用已登录的本地 Codex app-server。AIQuota 大约每五分钟在后台通过已登录的 `agy` CLI 查询 Antigravity 额度，并从服务的 `PATH` 和 `~/.local/bin` 中查找 `agy`。查询失败时会保留最近一次可用的数据，并在下次服务刷新时重试。超过 10 分钟的数据会标记为已过期。
+Codex/GPT 使用已登录的本地 Codex app-server。AIQuota 大约每五分钟在后台通过已登录的 `agy` CLI 查询 Antigravity 额度，并从服务的 `PATH` 和 `~/.local/bin` 中查找 `agy`。未登录时会提示先登录，登录后自动恢复查询。查询失败时会保留最近一次可用的数据，并在下次服务刷新时重试。超过 10 分钟的数据会标记为已过期。
 
 已有的 Antigravity 状态栏钩子仍可通过本地缓存提供数据。
 
