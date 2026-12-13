@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -23,6 +24,17 @@ export default class AIQuotaExtension extends Extension {
         Main.panel.addToStatusArea(this.uuid, this._indicator);
         this._refreshing = false;
         this._snapshots = [];
+        this._addHeading();
+        this._body = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'aiquota-body',
+        });
+        this._indicator.menu.box.add_child(new St.ScrollView({
+            child: this._body,
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+        }));
         this._showLoading();
         const indicator = this._indicator;
         this._startService();
@@ -81,6 +93,8 @@ export default class AIQuotaExtension extends Extension {
         this._proxy = null;
         this._indicator?.destroy();
         this._indicator = null;
+        this._body = null;
+        this._refreshButton = null;
     }
 
     _startService() {
@@ -155,17 +169,22 @@ export default class AIQuotaExtension extends Extension {
             });
     }
 
+    _clearBody() {
+        this._refreshButton.label = this._refreshing ? '刷新中…' : '刷新';
+        this._refreshButton.reactive = !this._refreshing;
+        this._refreshButton.can_focus = !this._refreshing;
+        this._body.destroy_all_children();
+    }
+
     _showLoading() {
-        this._indicator.menu.removeAll();
-        this._addHeading();
+        this._clearBody();
         this._addMessage('Starting the local usage service…');
     }
 
     _showCoreUnavailable(message) {
         if (!this._indicator)
             return;
-        this._indicator.menu.removeAll();
-        this._addHeading();
+        this._clearBody();
         this._addMessage('Usage service unavailable');
         if (message)
             this._addMessage(message, 'aiquota-reset');
@@ -175,15 +194,14 @@ export default class AIQuotaExtension extends Extension {
         if (!this._indicator)
             return;
         this._snapshots = snapshots;
-        this._indicator.menu.removeAll();
-        this._addHeading();
+        this._clearBody();
 
         if (!snapshots.length) {
             this._addMessage('No provider snapshots yet.');
         } else {
             for (const [index, snapshot] of snapshots.entries()) {
                 if (index > 0)
-                    this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+                    this._body.add_child(new St.Widget({style_class: 'aiquota-divider'}));
                 this._addProvider(snapshot);
             }
         }
@@ -195,20 +213,18 @@ export default class AIQuotaExtension extends Extension {
             can_focus: false,
             style_class: 'aiquota-heading',
         });
-        row.add_child(new St.Label({text: 'AIQuota', x_expand: true}));
-        const refresh = new St.Button({
-            label: this._refreshing ? '刷新中…' : '刷新',
-            style_class: 'button',
-            reactive: !this._refreshing,
-            can_focus: !this._refreshing,
-        });
-        refresh.connect('clicked', () => this._requestRefresh());
-        row.add_child(refresh);
+        row.add_child(new St.Label({
+            text: 'AIQuota',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
+        this._refreshButton = new St.Button({style_class: 'button'});
+        this._refreshButton.connect('clicked', () => this._requestRefresh());
+        row.add_child(this._refreshButton);
         const quit = new St.Button({label: '退出', style_class: 'button', can_focus: true});
         quit.connect('clicked', () => this._quit());
         row.add_child(quit);
         this._indicator.menu.addMenuItem(row);
-        this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
     }
 
     _quit() {
@@ -233,17 +249,13 @@ export default class AIQuotaExtension extends Extension {
     _addProvider(provider) {
         const statusClass = ['ok', 'warning', 'critical', 'unknown', 'error']
             .includes(provider.status) ? provider.status : 'unknown';
-        const title = new PopupMenu.PopupBaseMenuItem({
-            reactive: false,
-            can_focus: false,
-            style_class: 'aiquota-provider-title',
-        });
+        const title = new St.BoxLayout({style_class: 'aiquota-provider-title'});
         title.add_child(new St.Label({text: provider.provider_name, x_expand: true}));
         title.add_child(new St.Label({
             text: provider.stale ? '已过期' : provider.status,
             style_class: `aiquota-status ${provider.stale ? 'stale' : statusClass}`,
         }));
-        this._indicator.menu.addMenuItem(title);
+        this._body.add_child(title);
 
         for (const metric of provider.metrics ?? [])
             this._addMetric(metric, statusClass);
@@ -258,12 +270,10 @@ export default class AIQuotaExtension extends Extension {
     }
 
     _addMetric(metric, providerStatus) {
-        const row = new PopupMenu.PopupBaseMenuItem({
-            reactive: false,
-            can_focus: false,
+        const content = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
             style_class: 'aiquota-metric',
         });
-        const content = new St.BoxLayout({vertical: true, x_expand: true});
         const line = new St.BoxLayout({x_expand: true, style_class: 'aiquota-metric-line'});
         const label = new St.Label({text: metric.label, x_expand: true});
         label.clutter_text.line_wrap = true;
@@ -298,17 +308,12 @@ export default class AIQuotaExtension extends Extension {
         if (resetText)
             content.add_child(new St.Label({text: resetText, style_class: 'aiquota-reset'}));
 
-        row.add_child(content);
-        this._indicator.menu.addMenuItem(row);
+        this._body.add_child(content);
     }
 
     _addMessage(message, styleClass = '') {
-        const item = new PopupMenu.PopupMenuItem(message, {
-            reactive: false,
-            can_focus: false,
-            style_class: styleClass,
-        });
-        item.label.clutter_text.line_wrap = true;
-        this._indicator.menu.addMenuItem(item);
+        const label = new St.Label({text: message, style_class: styleClass});
+        label.clutter_text.line_wrap = true;
+        this._body.add_child(label);
     }
 }

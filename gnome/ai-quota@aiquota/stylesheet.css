@@ -11,20 +11,38 @@
 
 .aiquota-popup {
   width: 300px;
+  font-size: 0.93em;
 }
 
-.aiquota-heading {
-  spacing: 8px;
+.aiquota-popup .aiquota-heading {
+  padding: 4px 12px 7px;
+  margin: 0;
+  spacing: 6px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.28);
   font-weight: bold;
 }
 
+.aiquota-heading .button {
+  padding: 4px 10px;
+}
+
+.aiquota-body {
+  padding: 8px 12px 4px;
+  spacing: 5px;
+}
+
+.aiquota-divider {
+  height: 1px;
+  margin: 3px 0;
+  background-color: rgba(128, 128, 128, 0.28);
+}
+
 .aiquota-provider-title {
-  padding-top: 8px;
   font-weight: bold;
 }
 
 .aiquota-status {
-  padding-left: 12px;
+  padding-left: 8px;
   font-size: 0.9em;
 }
 
@@ -50,10 +68,6 @@
   background-color: #2e8b57;
 }
 
-.aiquota-status.warning {
-  color: #c58b18;
-}
-
 .aiquota-fill.warning {
   background-color: #c58b18;
 }
@@ -64,8 +78,7 @@
 }
 
 .aiquota-metric {
-  padding-top: 3px;
-  padding-bottom: 5px;
+  spacing: 2px;
 }
 
 .aiquota-metric-line {
@@ -73,20 +86,17 @@
 }
 
 .aiquota-track {
-  height: 6px;
-  margin-top: 4px;
-  margin-bottom: 3px;
+  height: 5px;
   border-radius: 3px;
   background-color: rgba(128, 128, 128, 0.28);
 }
 
 .aiquota-fill {
-  height: 6px;
+  height: 5px;
   border-radius: 3px;
 }
 
-.aiquota-reset,
-.aiquota-notice {
+.aiquota-reset {
   color: #8a8a8a;
-  font-size: 0.85em;
+  font-size: 0.9em;
 }

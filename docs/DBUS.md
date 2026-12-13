@@ -9,7 +9,7 @@ AIQuota uses the session bus. JSON strings keep the initial interface extensible
 | Interface | `io.github.nyakooo.AIQuota1` | Version 1 contract |
 | `GetSnapshot()` | `() -> s` | JSON array of independent enabled-provider snapshots |
 | `GetProviders()` | `() -> s` | JSON array of provider metadata and enabled state |
-| `Refresh(provider_id: s)` | `(s) -> b` | Queue a provider refresh; empty ID requests all enabled providers |
+| `Refresh(provider_id: s)` | `(s) -> b` | Queue a provider refresh. An empty ID requests all enabled providers. Returns false for unknown IDs or an identical request already pending |
 | `SetProviderEnabled(provider_id: s, enabled: b)` | `(sb) -> b` | Set provider enablement |
 | `SnapshotChanged(json: s)` | signal | Emitted when one or more provider snapshots change; payload uses the same array format as `GetSnapshot()` |
 

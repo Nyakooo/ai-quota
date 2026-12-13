@@ -16,6 +16,7 @@ type Service struct {
 	providers []provider.Provider
 	interval  time.Duration
 
+	pending   sync.Map
 	refreshMu sync.Mutex
 	mu        sync.RWMutex
 	snapshots map[string]usage.Snapshot
@@ -32,7 +33,11 @@ func New(providers []provider.Provider, interval time.Duration) *Service {
 	}
 }
 
-func (s *Service) SetOnChange(onChange func()) { s.onChange = onChange }
+func (s *Service) SetOnChange(onChange func()) {
+	s.refreshMu.Lock()
+	defer s.refreshMu.Unlock()
+	s.onChange = onChange
+}
 
 func (s *Service) Run(ctx context.Context) {
 	ticker := time.NewTicker(s.interval)
@@ -51,18 +56,27 @@ func (s *Service) Refresh(ctx context.Context) error {
 	return s.refresh(ctx, "")
 }
 
-func (s *Service) RefreshProvider(ctx context.Context, providerID string) (bool, error) {
-	found := false
+func (s *Service) hasProvider(id string) bool {
 	for _, p := range s.providers {
-		if p.ID() == providerID {
-			found = true
-			break
+		if p.ID() == id {
+			return true
 		}
 	}
-	if !found {
-		return false, fmt.Errorf("unknown provider %q", providerID)
+	return false
+}
+
+func (s *Service) RequestRefresh(ctx context.Context, providerID string) bool {
+	if providerID != "" && !s.hasProvider(providerID) {
+		return false
 	}
-	return true, s.refresh(ctx, providerID)
+	if _, loaded := s.pending.LoadOrStore(providerID, struct{}{}); loaded {
+		return false
+	}
+	go func() {
+		defer s.pending.Delete(providerID)
+		_ = s.refresh(ctx, providerID)
+	}()
+	return true
 }
 
 func (s *Service) refresh(ctx context.Context, only string) error {

@@ -2,6 +2,7 @@ package dbus
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/godbus/dbus/v5"
 	"github.com/nyakooo/ai-quota/internal/core"
@@ -23,11 +24,15 @@ type exportedAPI struct {
 }
 
 func Start(service *core.Service) (*Bus, error) {
-	conn, err := dbus.SessionBus()
+	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
 		return nil, err
 	}
-	if _, err := conn.RequestName(BusName, dbus.NameFlagDoNotQueue); err != nil {
+	reply, err := conn.RequestName(BusName, dbus.NameFlagDoNotQueue)
+	if err == nil && reply != dbus.RequestNameReplyPrimaryOwner {
+		err = fmt.Errorf("%s is already owned", BusName)
+	}
+	if err != nil {
 		_ = conn.Close()
 		return nil, err
 	}
@@ -56,14 +61,7 @@ func (api exportedAPI) Refresh(providerID string) (bool, *dbus.Error) {
 }
 
 func (b *Bus) Refresh(providerID string) (bool, *dbus.Error) {
-	go func() {
-		if providerID == "" {
-			_ = b.service.Refresh(context.Background())
-			return
-		}
-		_, _ = b.service.RefreshProvider(context.Background(), providerID)
-	}()
-	return true, nil
+	return b.service.RequestRefresh(context.Background(), providerID), nil
 }
 
 func (b *Bus) EmitSnapshotChanged() {
